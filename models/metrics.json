@@ -1,0 +1,5 @@
+{
+  "LogisticRegression": 0.88375,
+  "RandomForest": 0.8904166666666666,
+  "GradientBoosting": 0.9083333333333333
+}
