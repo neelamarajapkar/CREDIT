@@ -112,12 +112,42 @@ def main():
 
         pipe = models[model_name]
         pred = pipe.predict(input_df)[0]
-        proba = pipe.predict_proba(input_df)[0].max() if hasattr(pipe, 'predict_proba') else None
 
-        st.write('**Prediction**')
-        st.write('Approved' if int(pred) == 1 else 'Not approved')
-        if proba is not None:
-            st.write(f'Confidence: {proba:.3f}')
+        st.write('**Prediction Result**')
+
+        # If model supports predict_proba, show probability breakdown for both classes
+        if hasattr(pipe, 'predict_proba'):
+            probs = pipe.predict_proba(input_df)[0]
+            classes = list(pipe.classes_)
+            # find probability for approved (1) and not approved (0)
+            try:
+                approved_idx = classes.index(1)
+            except ValueError:
+                approved_idx = None
+            try:
+                notapproved_idx = classes.index(0)
+            except ValueError:
+                notapproved_idx = None
+
+            approved_prob = float(probs[approved_idx]) if approved_idx is not None else 0.0
+            notapproved_prob = float(probs[notapproved_idx]) if notapproved_idx is not None else 0.0
+
+            # Display banner (green for approved, red for not approved)
+            if int(pred) == 1:
+                st.success('Approved')
+            else:
+                st.error('Not Approved')
+
+            st.markdown('**Probability details:**')
+            st.write(f'- Not Approved: {notapproved_prob*100:.2f}%')
+            st.write(f'- Approved: {approved_prob*100:.2f}%')
+
+            # Progress bars for visual clarity
+            st.progress(int(approved_prob * 100))
+
+        else:
+            # Fallback when predict_proba not available
+            st.write('Approved' if int(pred) == 1 else 'Not approved')
 
 
 if __name__ == '__main__':
